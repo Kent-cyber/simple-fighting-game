@@ -34,6 +34,7 @@ class Sprite {
         },
         this.color = color
         this.isAttacking
+        this.health = 100
     }
 
     draw() {
@@ -165,12 +166,14 @@ function animate() {
     // detect for collision
     if (rectangularCollision({rectangle1: player, rectangle2: enemy}) && player.isAttacking) {
         player.isAttacking = false
-        console.log('go to hell')
+        enemy.health -= 20
+        document.querySelector('#enemyHealth').style.width = enemy.health + '%'
     }
 
     if (rectangularCollision({rectangle1: enemy, rectangle2: player}) && enemy.isAttacking) {
         enemy.isAttacking = false
-        console.log('enemy will going to hell')
+        player.health -= 20
+        document.querySelector('#playerHealth').style.width = player.health + '%'
     }
 }
 
