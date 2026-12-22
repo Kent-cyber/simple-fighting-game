@@ -5,7 +5,7 @@ Basic fighting game mechanics
 3. Move characters with eventListeners (DONE)
 4. Create Attacks (DONE)
 5. Create Health bar interface (DONE)
-6. Game timers and game over
+6. Game timers and game over (DONE)
 
 Sprites and animation
 1. Background sprite

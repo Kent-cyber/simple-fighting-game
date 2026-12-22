@@ -22,7 +22,7 @@ class Sprite {
         this.velocity = velocity
         this.width = 50
         this.height = 150
-        this.lastKey
+        this.lastKey = null
         this.attackBox = {
             position: {
                 x: this.position.x,
@@ -33,8 +33,9 @@ class Sprite {
             height: 50,
         },
         this.color = color
-        this.isAttacking
+        this.isAttacking = false
         this.health = 100
+        this.isOnGround = false
     }
 
     draw() {
@@ -61,10 +62,14 @@ class Sprite {
         this.position.x += this.velocity.x;
         this.position.y += this.velocity.y;
 
+        // gravity
         if (this.position.y + this.height + this.velocity.y >= canvas.height) {
             this.velocity.y = 0;
+            this.position.y = canvas.height - this.height;
+            this.isOnGround = true;
         } else {
-            this.velocity.y += gravity
+            this.velocity.y += gravity;
+            this.isOnGround = false;
         }
     }
 
@@ -136,6 +141,41 @@ function rectangularCollision({rectangle1, rectangle2}) {
 }
 
 // ========================================
+// TIME AND GAME OVER
+// ========================================
+
+function determineWinner({player, enemy, timerId}) {
+    clearTimeout(timerId)
+    document.querySelector('#displayText').style.display = 'flex'
+
+    if (player.health === enemy.health) {
+        document.querySelector('#displayText').innerHTML = 'Tie'
+    } else if (player.health > enemy.health) {
+        document.querySelector('#displayText').innerHTML = 'Player 1 Wins'
+    } else if (enemy.health > player.health) {
+        document.querySelector('#displayText').innerHTML = 'Player 2 Wins'
+    }
+}
+
+let timer = 60
+let timerId
+function decreaseTimer() {
+    
+    if (timer > 0) {
+        timerId = setTimeout(decreaseTimer, 1000)
+        timer--
+        document.querySelector('#timer').innerHTML = timer
+    }
+
+    if (timer === 0) {
+        determineWinner({player, enemy, timerId})
+    }
+    
+}
+
+decreaseTimer()
+
+// ========================================
 // MOUVEMENT AVEC LES TOUCHES + ATTAQUE
 // ========================================
 
@@ -175,6 +215,11 @@ function animate() {
         player.health -= 20
         document.querySelector('#playerHealth').style.width = player.health + '%'
     }
+
+    // end game based on health
+    if (enemy.health <= 0 || player.health <= 0) {
+        determineWinner({player, enemy, timerId})
+    }
 }
 
 animate();
@@ -190,7 +235,10 @@ window.addEventListener('keydown', (event) => {
             player.lastKey = 'q'
             break
         case 'z':
-            player.velocity.y = -20
+            if (player.isOnGround) {
+                player.velocity.y = -20
+                player.isOnGround = false
+            }
             break
         case ' ':
             player.attack()
@@ -205,7 +253,10 @@ window.addEventListener('keydown', (event) => {
             enemy.lastKey = 'ArrowLeft'
             break
         case 'ArrowUp':
-            enemy.velocity.y = -20
+            if (enemy.isOnGround) {
+                enemy.velocity.y = -20
+                enemy.isOnGround = false
+            }
             break
         case 'ArrowDown':
             enemy.attack()
